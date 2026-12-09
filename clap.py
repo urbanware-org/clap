@@ -40,8 +40,8 @@ class Parser:
         self.__arg_grp_opt = \
             self.__arg_parser.add_argument_group("optional arguments")
 
-    def add_avalue(self, arg_short, arg_long, arg_help, arg_dest, arg_default,
-                   arg_required):
+    def add_value(self, arg_short, arg_long, arg_help, arg_dest, arg_default,
+                  arg_required):
         """
             Add an argument that expects a single user-defined value.
         """
