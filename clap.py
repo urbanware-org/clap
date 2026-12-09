@@ -115,7 +115,8 @@ class Parser:
 
     def dependency(self, arg_name, arg_value, depends_on):
         """
-            Check the dependency of a command-line argument.
+            Raise a ValueError if the argument 'arg_name' depends on another
+            given by 'depends_on'.
         """
         if depends_on is not None:
             if arg_value is None or str(arg_value) == "":
