@@ -41,33 +41,48 @@ class Parser:
             self.__arg_parser.add_argument_group("optional arguments")
 
     def add_value(self, arg_short, arg_long, arg_help, arg_dest, arg_default,
-                  arg_required):
+                  arg_required, arg_type=None):
         """
             Add an argument that expects a single user-defined value.
+
+            In versions prior 1.3.0, the method was called 'add_avalue', but
+            was renamed to 'add_value'.
         """
-        if arg_required:
-            obj = self.__arg_grp_req
-        else:
-            obj = self.__arg_grp_opt
+        kwargs = {"help": arg_help, "dest": arg_dest, "default": arg_default}
+
+        # If 'arg_type' is given, it is used to convert the value. Otherwise,
+        # a number (integer or float) as the default value causes the value
+        # to be converted to the same type.
+        if arg_type is not None:
+            kwargs["type"] = arg_type
 
         if arg_default is not None:
-            # Enclose the value with quotes in case it is not an integer
-            if isinstance(arg_default, int):
+            is_number = isinstance(arg_default, (int, float)) \
+                and not isinstance(arg_default, bool)
+
+            if is_number:
                 quotes = ""
+                # Make a value given on the command line the same type as the
+                # default value, unless a type was given explicitly
+                kwargs.setdefault("type", type(arg_default))
             else:
                 quotes = "'"
 
-            arg_help += f", default is {quotes}{arg_default}{quotes}"
+            # Let 'argparse' insert the default value itself, so that a '%' in
+            # the value is not interpreted as a format specifier
+            default_text = f"default is {quotes}%(default)s{quotes}"
 
-        if arg_short is None:
-            obj.add_argument(arg_long, help=arg_help, dest=arg_dest,
-                             default=arg_default, required=arg_required)
-        else:
-            obj.add_argument(arg_short, arg_long, help=arg_help,
-                             dest=arg_dest, default=arg_default,
-                             required=arg_required)
+            help_text = arg_help.rstrip()
+            if help_text.endswith(")"):
+                help_text = f"{help_text[:-1]}, {default_text})"
+            else:
+                help_text = f"{help_text} ({default_text})"
 
-    # Keep the method name from versions prior 2.0.0 (so both can be used)
+            kwargs["help"] = help_text
+
+        self.__add(arg_short, arg_long, arg_required, **kwargs)
+
+    # Keep the method name from versions prior 1.3.0 (so both can be used)
     # for backwards compatibility
     add_avalue = add_value
 
@@ -76,18 +91,8 @@ class Parser:
         """
             Add an argument that expects a certain predefined value.
         """
-        if arg_required:
-            obj = self.__arg_grp_req
-        else:
-            obj = self.__arg_grp_opt
-
-        if arg_short is None:
-            obj.add_argument(arg_long, help=arg_help, dest=arg_dest,
-                             choices=arg_choices, required=arg_required)
-        else:
-            obj.add_argument(arg_short, arg_long, help=arg_help,
-                             dest=arg_dest, choices=arg_choices,
-                             required=arg_required)
+        self.__add(arg_short, arg_long, arg_required, help=arg_help,
+                   dest=arg_dest, choices=arg_choices)
 
     def add_switch(self, arg_short, arg_long, arg_help, arg_dest, arg_store,
                    arg_required):
@@ -95,23 +100,13 @@ class Parser:
             Add an argument that does not expect anything, but returns a
             boolean value.
         """
-        if arg_required:
-            obj = self.__arg_grp_req
-        else:
-            obj = self.__arg_grp_opt
-
         if arg_store:
             arg_store = "store_true"
         else:
             arg_store = "store_false"
 
-        if arg_short is None:
-            obj.add_argument(arg_long, help=arg_help, dest=arg_dest,
-                             action=arg_store, required=arg_required)
-        else:
-            obj.add_argument(arg_short, arg_long, help=arg_help,
-                             dest=arg_dest, action=arg_store,
-                             required=arg_required)
+        self.__add(arg_short, arg_long, arg_required, help=arg_help,
+                   dest=arg_dest, action=arg_store)
 
     def dependency(self, arg_name, arg_value, depends_on):
         """
@@ -156,3 +151,19 @@ class Parser:
             Set the epilog text.
         """
         self.__arg_parser.epilog = string.strip()
+
+    def __add(self, arg_short, arg_long, arg_required, **kwargs):
+        """
+            Add an argument to the required or the optional group.
+        """
+        if arg_required:
+            obj = self.__arg_grp_req
+        else:
+            obj = self.__arg_grp_opt
+
+        if arg_short is None:
+            names = [arg_long]
+        else:
+            names = [arg_short, arg_long]
+
+        obj.add_argument(*names, required=arg_required, **kwargs)
