@@ -67,6 +67,10 @@ class Parser:
                              dest=arg_dest, default=arg_default,
                              required=arg_required)
 
+    # Keep the method name from versions prior 2.0.0 (so both can be used)
+    # for backwards compatibility
+    add_avalue = add_value
+
     def add_predef(self, arg_short, arg_long, arg_help, arg_dest, arg_choices,
                    arg_required):
         """
