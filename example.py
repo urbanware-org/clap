@@ -21,7 +21,7 @@ p.add_predef("-t", "--file-type", "type of the file", "file_type",
 
 # Optional arguments
 p.add_avalue("-b", "--buffer-size", "buffer size in bytes", "buffer_size",
-             4096, False)
+             4096, False, int)
 p.add_switch("-s", "--simulate", "do not create the output file", "simulate",
              True, False)
 
