@@ -3,20 +3,30 @@ USAGE (clap.py)
 
     Contents:
 
-        1.  Available methods
-          1.1  Method "add_avalue"
-          1.2  Method "add_predef"
-          1.3  Method "add_switch"
+        1.  Fundamental parser methods
+          1.1  Method 'add_value'
+          1.2  Method 'add_predef'
+          1.3  Method 'add_switch'
+          1.4  Method 'parse_args'
+          1.5  Method 'print_help'
+          1.6  Method 'set_description'
+          1.7  Method 'set_epilog'
+          1.8  Method 'dependency'
+          1.9  Method 'error'
         2.  Usage example
 
-    1. Available methods
+    1. Fundamental parser methods
 
-        1.1 Method "add_avalue"
+        1.1 Method 'add_value'
 
             Add an argument that expects a single user-defined value.
 
-                p.add_avalue(arg_short, arg_long, arg_help, arg_dest,
-                             arg_default, arg_required)
+            In versions prior 1.3.0, this method was called 'add_avalue', but
+            was renamed to 'add_value'. However, both names work for backwards
+            compatibility.
+
+                p.add_value(arg_short, arg_long, arg_help, arg_dest,
+                            arg_default, arg_required, arg_type=None)
 
             Parameters:
 
@@ -31,17 +41,37 @@ USAGE (clap.py)
                                   string (e.g. "source file where to read the
                                   data from").
 
+                                  If a default value is given, it is added to
+                                  the description automatically.
+
+                                  In case the description ends with a closing
+                                  parenthesis, the default value is added
+                                  inside of it, e.g. "buffer size (in bytes)"
+                                  becomes "buffer size (in bytes, default is
+                                  4096)".
+
+                                  Otherwise, it is appended in parentheses,
+                                  e.g. "buffer size in bytes" becomes "buffer
+                                  size in bytes (default is 4096)".
+
+                                  Literal percent signs inside the description
+                                  have to be written as '%%', e.g. "reduce
+                                  size by 50%%".
+
                 arg_dest        = Name of the variable inside the argument
                                   parser the passed value will be stored in,
-                                  e.g. 'input_file').
+                                  e.g. 'input_file'.
 
-                arg_default     = Default value. Can be a string, integer or
-                                  None.
+                arg_default     = Default value. Can be a string, integer,
+                                  float or None.
 
                 arg_required    = Boolean value if the command-line argument
                                   whether or not is required.
 
-        1.2 Method "add_predef"
+                arg_type        = Type to which the argument value should be
+                                  converted.
+
+        1.2 Method 'add_predef'
 
             Add an argument that expects a certain predefined value.
 
@@ -63,7 +93,7 @@ USAGE (clap.py)
 
                 arg_dest        = Name of the variable inside the argument
                                   parser the passed value will be stored in,
-                                  e.g. 'input_file').
+                                  e.g. 'action'.
 
                 arg_choices     = List of predefined values to choose from,
                                   e.g. '["print", "read", "write"]'.
@@ -71,7 +101,7 @@ USAGE (clap.py)
                 arg_required    = Boolean value if the command-line argument
                                   whether or not is required.
 
-        1.3 Method "add_switch"
+        1.3 Method 'add_switch'
 
             Add an argument that does not expect anything, but returns a
             boolean value.
@@ -94,7 +124,7 @@ USAGE (clap.py)
 
                 arg_dest        = Name of the variable inside the argument
                                   parser the passed value will be stored in,
-                                  e.g. 'input_file').
+                                  e.g. 'simulate'.
 
                 arg_store       = Boolean value that will be returned when the
                                   argument is given. Either True or False.
@@ -102,11 +132,77 @@ USAGE (clap.py)
                 arg_required    = Boolean value if the command-line argument
                                   whether or not is required.
 
+        1.4 Method 'parse_args'
+
+            Parse and return the command-line arguments.
+
+                p.parse_args()
+
+        1.5 Method 'print_help'
+
+            Print the usage information including the list of all command-line
+            arguments available as well as the description above it and the
+            epilog below it (if they are set).
+
+                p.print_help()
+
+        1.6 Method 'set_description'
+
+            Set the description text that will be displayed above the command-
+            line argument list.
+
+                p.set_description(string)
+
+            Parameters:
+
+                string          = Description text.
+
+        1.7 Method 'set_epilog'
+
+            Set the epilog text that will be displayed below the command-line
+            argument list.
+
+                p.set_epilog(string)
+
+            Parameters:
+
+                string          = Epilog text.
+
+        1.8 Method 'dependency'
+
+            Raise an error if the argument 'arg_name' depends on another given
+            by 'depends_on'.
+
+                p.dependency(arg_name, arg_value, depends_on)
+
+            Parameters:
+
+                arg_name        = Name of the argument that has a dependency.
+
+                arg_value       = Value of the argument. If the value is None
+                                  or an empty string a ValueError will be
+                                  raised.
+
+                depends_on      = Name of the argument on which 'arg_name'
+                                  depends on.
+
+        1.9 Method 'error'
+
+            Raise an error and cause the argument parser to print the error
+            message.
+
+                p.error(message)
+
+            Parameters:
+
+                message         = Error message text.
+
     2. Usage example
 
         Below is a simple usage example for the Clap module.
 
             import clap
+            import pathlib
             import sys
 
             p = clap.Parser()
@@ -119,9 +215,11 @@ USAGE (clap.py)
 
             # Required arguments
             p.add_avalue("-i", "--input-file", "source file where to read " \
-                         "the data from", "input_file", None, True)
+                         "the data from", "input_file", None, True,
+                         pathlib.Path)
             p.add_avalue("-o", "--output-file", "destination file where to " \
-                         "write data into", "output_file", None, True)
+                         "write data into", "output_file", None, True,
+                         pathlib.Path)
             p.add_predef("-t", "--file-type", "type of the file", "file_type",
                          ["binary", "raw"], True)
 
@@ -139,11 +237,15 @@ USAGE (clap.py)
 
             args = p.parse_args()
 
-        Now, when running the script with the argument '-h' (or '--help'), it
-        will print something like this:
+        In this example, the input and output file are returned as 'Path'
+        objects (because of the 'arg_type' parameter), and the buffer size is
+        returned as an integer (because the default value is an integer).
 
-            usage: \
-                foobar.py -i INPUT_FILE -o OUTPUT_FILE [-b BUFFER_SIZE] [-s]
+        Now, when running the script with the argument '-h' (or '--help'), it
+        will print the following:
+
+            usage: foobar.py -i INPUT_FILE -o OUTPUT_FILE -t {binary,raw}
+                             [-b BUFFER_SIZE] [-s]
 
             Read a file and write its content into another.
 
@@ -160,12 +262,15 @@ USAGE (clap.py)
                                     buffer size in bytes (default is 4096)
               -s, --simulate        do not create the output file
 
+            Further information and usage examples can be found inside the
+            documentation file for this script.
+
         Inside the code you can use the given command-line arguments as
         follows, e.g. to return each of them:
 
-            print("Input file path:  %s" % args.input_file)
-            print("Output file path: %s" % args.output_file)
-            print("File type:        %s" % args.file_type)
-            print("Buffer size:      %s" % str(args.buffer_size))
-            print("Simulate:         %s" % str(args.simulate))
+            print(f"Input file path:    {args_input_file}")
+            print(f"Output file path:   {args_output_file}")
+            print(f"File type:          {args_file_type}")
+            print(f"Buffer size:        {str(args_buffer_size)}")
+            print(f"Buffer size:        {str(args_simulate)}")
 
