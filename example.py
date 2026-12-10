@@ -26,7 +26,7 @@ p.add_switch("-s", "--simulate", "do not create the output file", "simulate",
              True, False)
 
 if len(sys.argv) == 1:
-    p.error("`At least one required argument is missing.")
+    p.error("At least one required argument is missing.")
 elif ("-h" in sys.argv) or ("--help" in sys.argv):
     p.print_help()
     sys.exit(0)
