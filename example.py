@@ -6,22 +6,23 @@ import sys
 
 p = clap.Parser()
 
-p.set_description("Read a file and write its content into another.")
+p.set_description("Example to read a file and write its content into "
+                  "another.")
 
 p.set_epilog("Further information and usage examples can be found inside the "
              "documentation file for this script.")
 
 # Required arguments
-p.add_avalue("-i", "--input-file", "source file where to read the data from",
-             "input_file", None, True, pathlib.Path)
-p.add_avalue("-o", "--output-file", "destination file where to write data "
-             "into", "output_file", None, True, pathlib.Path)
+p.add_value("-i", "--input-file", "source file where to read the data from",
+            "input_file", None, True, pathlib.Path)
+p.add_value("-o", "--output-file", "destination file where to write data "
+            "into", "output_file", None, True, pathlib.Path)
 p.add_predef("-t", "--file-type", "type of the file", "file_type",
              ["binary", "raw"], True)
 
 # Optional arguments
-p.add_avalue("-b", "--buffer-size", "buffer size in bytes", "buffer_size",
-             4096, False, int)
+p.add_value("-b", "--buffer-size", "buffer size in bytes", "buffer_size",
+            4096, False, int)
 p.add_switch("-s", "--simulate", "do not create the output file", "simulate",
              True, False)
 
