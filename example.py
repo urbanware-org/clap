@@ -33,3 +33,9 @@ elif ("-h" in sys.argv) or ("--help" in sys.argv):
     sys.exit(0)
 
 args = p.parse_args()
+
+print(f"Input file path:    {args.input_file}")
+print(f"Output file path:   {args.output_file}")
+print(f"File type:          {args.file_type}")
+print(f"Buffer size:        {args.buffer_size}")
+print(f"Simulate:           {args.simulate}")
