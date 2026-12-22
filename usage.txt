@@ -199,7 +199,8 @@ USAGE (clap.py)
 
     2. Usage example
 
-        Below is a simple usage example for the Clap module.
+        Below is a simple usage example for the Clap module, which can also be
+        found in the included 'example.py' file.
 
             import clap
             import pathlib
@@ -207,25 +208,25 @@ USAGE (clap.py)
 
             p = clap.Parser()
 
-            p.set_description("Read a file and write its content into " \
-                              "another.")
-            p.set_epilog("Further information and usage examples can be " \
-                         "found inside the documentation file for this " \
+            p.set_description("Example to read a file and write its content "
+                              "into another.")
+
+            p.set_epilog("Further information and usage examples can be "
+                         "found inside the documentation file for this "
                          "script.")
 
             # Required arguments
-            p.add_avalue("-i", "--input-file", "source file where to read " \
-                         "the data from", "input_file", None, True,
-                         pathlib.Path)
-            p.add_avalue("-o", "--output-file", "destination file where to " \
-                         "write data into", "output_file", None, True,
-                         pathlib.Path)
+            p.add_value("-i", "--input-file", "source file where to read the "
+                        "data from", "input_file", None, True, pathlib.Path)
+            p.add_value("-o", "--output-file", "destination file where to "
+                        "write data into", "output_file", None, True,
+                        pathlib.Path)
             p.add_predef("-t", "--file-type", "type of the file", "file_type",
-                         ["binary", "raw"], True)
+                        ["binary", "raw"], True)
 
             # Optional arguments
-            p.add_avalue("-b", "--buffer-size", "buffer size in bytes",
-                         "buffer_size", 4096, False)
+            p.add_value("-b", "--buffer-size", "buffer size in bytes",
+                        "buffer_size", 4096, False, int)
             p.add_switch("-s", "--simulate", "do not create the output file",
                          "simulate", True, False)
 
@@ -247,7 +248,7 @@ USAGE (clap.py)
             usage: foobar.py -i INPUT_FILE -o OUTPUT_FILE -t {binary,raw}
                              [-b BUFFER_SIZE] [-s]
 
-            Read a file and write its content into another.
+            Example to read a file and write its content into another.
 
             required arguments:
               -i INPUT_FILE, --input-file INPUT_FILE
@@ -268,9 +269,9 @@ USAGE (clap.py)
         Inside the code you can use the given command-line arguments as
         follows, e.g. to return each of them:
 
-            print(f"Input file path:    {args_input_file}")
-            print(f"Output file path:   {args_output_file}")
-            print(f"File type:          {args_file_type}")
-            print(f"Buffer size:        {str(args_buffer_size)}")
-            print(f"Buffer size:        {str(args_simulate)}")
+            print(f"Input file path:    {args.input_file}")
+            print(f"Output file path:   {args.output_file}")
+            print(f"File type:          {args.file_type}")
+            print(f"Buffer size:        {args.buffer_size}")
+            print(f"Simulate:           {args.simulate}")
 
