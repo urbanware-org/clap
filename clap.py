@@ -112,10 +112,11 @@ class Parser:
             Raise a ValueError if the argument 'arg_name' depends on another
             given by 'depends_on'.
         """
-        if depends_on is not None:
-            if arg_value is None or str(arg_value) == "":
-                raise ValueError(
-                    f"The '{arg_name}' argument depends on '{depends_on}'.")
+        if depends_on is not None and (
+            arg_value is None or str(arg_value) == ""
+        ):
+            raise ValueError(
+                f"The '{arg_name}' argument depends on '{depends_on}'.")
 
     def error(self, obj):
         """
