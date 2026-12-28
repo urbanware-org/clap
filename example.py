@@ -1,8 +1,9 @@
 #!/usr/bin/env python
 
-import clap
 import pathlib
 import sys
+
+import clap
 
 p = clap.Parser()
 
