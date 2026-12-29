@@ -1,0 +1,49 @@
+
+CHANGELOG (Clap)
+
+    Next release (outstanding)
+
+        * Revised the code inside the example file (added argument value
+          output and further negligible changes).
+        * Revised the code inside the main module (negligible changes).
+
+    Version 1.3.0 (2026-12-10)
+
+        * Revised the code in general (refactored argument-related methods).
+        * Revised (renamed) the method 'add_avalue()' (now 'add_value()') and
+          added backwards-compatibility code (so both can be used).
+
+    Version 1.2.1 (2026-11-17)
+
+        * Revised the code in general (renamed module parameter, removed
+          obsolete code and further negligible changes).
+
+    Version 1.2.0 (2026-02-23)
+
+        * Revised the code in general (module import and exception handler
+          code).
+
+        - Removed support for the OptionParser ('optparse' module).
+
+    Version 1.1.13 (2025-05-11)
+
+        * Revised the code of the module (replaced the integer validation code
+          with a built-in function, improved string formatting in general and
+          replaced a general with a specific exception).
+        * Revised the usage example text file (negligible changes).
+
+    Version clap-1.1.12 (2021-12-29)
+
+        * Revised the class constructor (added optional parameter for handling
+          conflicts with OptionParser).
+        * Revised the variables inside the class and its constructor
+          (negligible changes).
+
+    Version 1.1.11 (2019-09-08)
+
+        * Revised some code (negligible changes).
+
+    Version 1.1.10 (2018-04-26)
+
+        * First official release of this major version.
+
